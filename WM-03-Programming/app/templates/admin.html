@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>🛡️ Admin Panel</h1>
+<p class="subtitle">Overview for {{ today }}</p>
+
+<!-- Stats -->
+<div class="stats-row">
+  <div class="stat-card">
+    <span class="stat-num">{{ stats.total_users }}</span>
+    <span class="stat-label">Total Users</span>
+  </div>
+  <div class="stat-card blue">
+    <span class="stat-num">{{ stats.total_tasks }}</span>
+    <span class="stat-label">All Tasks</span>
+  </div>
+  <div class="stat-card green">
+    <span class="stat-num">{{ stats.completed_tasks }}</span>
+    <span class="stat-label">Completed</span>
+  </div>
+  <div class="stat-card orange">
+    <span class="stat-num">{{ stats.present_today }}</span>
+    <span class="stat-label">Present Today</span>
+  </div>
+</div>
+
+<!-- Attendance Today -->
+<div class="section-card">
+  <h2>📋 Attendance Today ({{ today }})</h2>
+  {% if attendance %}
+    <table class="task-table">
+      <thead>
+        <tr><th>Username</th><th>Time</th></tr>
+      </thead>
+      <tbody>
+        {% for record in attendance %}
+        <tr>
+          <td>{{ record['username'] }}</td>
+          <td>{{ record['timestamp'][:16] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No one has marked attendance today.</p>
+  {% endif %}
+</div>
+
+<!-- All Tasks -->
+<div class="section-card">
+  <h2>✅ All Tasks</h2>
+  <table class="task-table">
+    <thead>
+      <tr><th>User</th><th>Title</th><th>Due Date</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      {% for task in all_tasks %}
+      <tr class="{{ 'completed-row' if task['completed'] else '' }}">
+        <td>{{ task['username'] }}</td>
+        <td>{{ task['title'] }}</td>
+        <td>{{ task['due_date'] or '—' }}</td>
+        <td>
+          {% if task['completed'] %}
+            <span class="badge badge-success">Done</span>
+          {% else %}
+            <span class="badge badge-warning">Pending</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- All Users -->
+<div class="section-card">
+  <h2>👥 All Users</h2>
+  <table class="task-table">
+    <thead>
+      <tr><th>ID</th><th>Username</th><th>Role</th><th>Joined</th></tr>
+    </thead>
+    <tbody>
+      {% for user in users %}
+      <tr>
+        <td>{{ user['id'] }}</td>
+        <td>{{ user['username'] }}</td>
+        <td><span class="badge {{ 'badge-primary' if user['role'] == 'admin' else 'badge-secondary' }}">{{ user['role'] }}</span></td>
+        <td>{{ user['created_at'][:10] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

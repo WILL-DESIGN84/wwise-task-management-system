@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WWise Task Manager</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  {% if session.user_id %}
+  <nav class="navbar">
+    <div class="nav-brand">🏢 WWise Task Manager</div>
+    <div class="nav-links">
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('add_task') }}">+ Add Task</a>
+      <a href="{{ url_for('mark_attendance') }}">Mark Attendance</a>
+      {% if session.role == 'admin' %}
+      <a href="{{ url_for('admin_panel') }}" class="admin-link">Admin</a>
+      {% endif %}
+      <a href="{{ url_for('logout') }}" class="logout-link">Logout ({{ session.username }})</a>
+    </div>
+  </nav>
+  {% endif %}
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <p>WWise Workplace Module — NQF Level 4 | &copy; 2024</p>
+  </footer>
+</body>
+</html>

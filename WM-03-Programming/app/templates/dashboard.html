@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>👋 Welcome, {{ session.username }}!</h1>
+<p class="date-line">📅 Today: {{ today }}</p>
+
+<!-- Stats -->
+<div class="stats-row">
+  <div class="stat-card">
+    <span class="stat-num">{{ stats.total }}</span>
+    <span class="stat-label">Total Tasks</span>
+  </div>
+  <div class="stat-card green">
+    <span class="stat-num">{{ stats.completed }}</span>
+    <span class="stat-label">Completed</span>
+  </div>
+  <div class="stat-card orange">
+    <span class="stat-num">{{ stats.pending }}</span>
+    <span class="stat-label">Pending</span>
+  </div>
+</div>
+
+<!-- Attendance -->
+<div class="section-card">
+  <h2>📋 Attendance</h2>
+  {% if attended_today %}
+    <p class="success-text">✅ You have checked in today at {{ attended_today['timestamp'][:16] }}</p>
+  {% else %}
+    <p>You have <strong>not</strong> marked attendance today.</p>
+    <a href="{{ url_for('mark_attendance') }}" class="btn btn-success">Mark Present Now</a>
+  {% endif %}
+</div>
+
+<!-- Tasks -->
+<div class="section-card">
+  <div class="section-header">
+    <h2>✅ My Tasks</h2>
+    <a href="{{ url_for('add_task') }}" class="btn btn-primary">+ Add Task</a>
+  </div>
+
+  {% if tasks %}
+    <table class="task-table">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Description</th>
+          <th>Due Date</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for task in tasks %}
+        <tr class="{{ 'completed-row' if task['completed'] else '' }}">
+          <td>{{ task['title'] }}</td>
+          <td>{{ task['description'] or '—' }}</td>
+          <td>{{ task['due_date'] or '—' }}</td>
+          <td>
+            {% if task['completed'] %}
+              <span class="badge badge-success">Done</span>
+            {% else %}
+              <span class="badge badge-warning">Pending</span>
+            {% endif %}
+          </td>
+          <td class="actions">
+            {% if not task['completed'] %}
+              <a href="{{ url_for('complete_task', task_id=task['id']) }}" class="btn btn-sm btn-success">Complete</a>
+            {% endif %}
+            <a href="{{ url_for('delete_task', task_id=task['id']) }}" class="btn btn-sm btn-danger"
+               onclick="return confirm('Delete this task?')">Delete</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No tasks yet. <a href="{{ url_for('add_task') }}">Add your first task!</a></p>
+  {% endif %}
+</div>
+
+{% endblock %}
